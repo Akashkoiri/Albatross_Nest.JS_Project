@@ -36,7 +36,7 @@ export class AuthController {
 
   @Delete('profile/:id')
   @UseGuards(JwtAuthGuard)
-  deleteUser(@Param('id') id: string, @Req() req) {
+  deleteUser(@Param('id') id: string) {
     // Uncomment this if you want to allow users to only delete there own account.
     // if (req.user.id !== Number(id)) {
     //   throw new UnauthorizedException('You can only delete your own account');

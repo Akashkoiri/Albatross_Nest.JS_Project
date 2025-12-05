@@ -66,6 +66,7 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       name: user.name,
+      tokenVersion: user.tokenVersion, // 👈 include version in token
     };
 
     const accessToken = await this.jwtService.signAsync(payload);
@@ -76,11 +77,29 @@ export class AuthService {
     };
   }
 
+  // auth.service.ts
+
+  async invalidateUserTokens(userId: number) {
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        tokenVersion: { increment: 1 }, // 👈 bump version
+      },
+    });
+
+    return {
+      message: 'All tokens invalidated successfully',
+      user: this.toSafeUser(user),
+    };
+  }
+
   // used by JwtStrategy in the protected /auth/profile route
-  async findById(id: number): Promise<PrismaUser | null> {
-    return await this.prisma.user.findUnique({
+  async findById(id: number): Promise<SafeUser | null> {
+    const user = await this.prisma.user.findUnique({
       where: { id },
     });
+
+    return user ? this.toSafeUser(user) : null;
   }
 
   async deleteUser(id: number) {
