@@ -1,0 +1,30 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  todos     Todo[]
+}
+
+model Todo {
+  id          Int      @id @default(autoincrement())
+  title       String
+  isCompleted Boolean  @default(false)
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  fileBase64  String? // stored base64
+  filePath    String? // optional: if you want to write to disk later
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
